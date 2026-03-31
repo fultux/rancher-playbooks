@@ -1,0 +1,7 @@
+- name: Update Rancher cluster
+  ansible.builtin.include_tasks: update_rancher_cluster.yml
+  when: cluster_type is "rancher"
+
+- name: Remove Kubernetes components from the nodes
+  ansible.builtin.include_tasks: update_custom_cluster.yml
+  when: cluster_type is "custom"

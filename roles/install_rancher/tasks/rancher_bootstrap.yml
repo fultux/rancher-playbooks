@@ -1,0 +1,77 @@
+---
+- name: Wait for Rancher to become ready
+  shell:
+    cmd: |
+      while true; do
+        status=$(curl --write-out '%{http_code}' -sk --output /dev/null https://{{ rancher_hostname }})
+        if [ "$status" -eq 200 ]; then
+          sleep 10
+          break
+        fi
+        sleep 5
+      done
+
+- name: Authenticate
+  uri:
+    url: "https://{{ rancher_hostname }}/v3-public/localProviders/local?action=login"
+    method: POST
+    body_format: json
+    body:
+      username: "{{ rancher_username }}"
+      password: "{{ rancher_initial_password }}"
+    validate_certs: no
+    status_code: 201
+    return_content: yes
+  ignore_errors: true
+  register: login_response
+
+- name: Check Login
+  fail:
+    msg: "Login Failed"
+  when: login_response is not succeeded
+
+- name: Store auth token
+  set_fact:
+    token: "{{ login_response.json.token }}"
+  when: login_response is succeeded
+
+- name: Set admin password
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/users?action=changepassword"
+    headers:
+      Authorization: Bearer {{ token }}
+    method: POST
+    body_format: json
+    body:
+      currentPassword: "{{ rancher_initial_password }}"
+      newPassword: "{{ rancher_password }}"
+    validate_certs: no
+    status_code: 200
+  when: login_response is succeeded
+
+- name: Set Server URL
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings/server-url"
+    headers:
+      Authorization: Bearer {{ token }}
+    method: PUT
+    body_format: json
+    body:
+      name: server_url
+      value: "https://{{ rancher_hostname }}"
+    validate_certs: no
+    status_code: 200
+  when: login_response is succeeded
+
+- name: Disable Telemetry
+  uri:
+    url: "https://{{ rancher_hostname }}/v3/settings/telemetry-opt"
+    headers:
+      Authorization: Bearer {{ token }}
+    method: PUT
+    body_format: json
+    body:
+      value: "out"
+    validate_certs: no
+    status_code: 200
+  when: login_response is succeeded

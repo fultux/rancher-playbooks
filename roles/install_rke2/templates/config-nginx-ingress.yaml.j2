@@ -1,0 +1,11 @@
+#jinja2: lstrip_blocks: "True"
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: rke2-ingress-nginx
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    controller:
+      config:
+        proxy-body-size: 128M

@@ -1,0 +1,3 @@
+---
+rke2_files_path: "{{ project_path }}/files/rke2/{{ kubernetes_version}}"
+kubeconfig_path: "{{ project_path }}/files/{{ rancher_hostname }}.yaml"

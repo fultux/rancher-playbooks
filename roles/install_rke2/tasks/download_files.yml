@@ -1,0 +1,18 @@
+---
+- name: Get RKE2 install files
+  delegate_to: localhost
+  block:
+    - file:
+        path: "{{ rke2_files_path }}"
+        state: directory
+    - name: "Get RKE2 install files for version {{ kubernetes_version }}"
+      get_url:
+        url: "https://github.com/rancher/rke2/releases/download/{{ kubernetes_version }}/{{ item }}"
+        dest: "{{ rke2_files_path }}/{{ item }}"
+      loop:
+        - "rke2.linux-amd64.tar.gz"
+        - "sha256sum-amd64.txt"
+    - name: "Get RKE2 installer script"
+      get_url:
+        url: "https://get.rke2.io"
+        dest: "{{ rke2_files_path }}/install.sh"

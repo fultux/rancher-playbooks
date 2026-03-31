@@ -1,0 +1,20 @@
+# Yum Repo Configuration
+yum_update: false
+custom_repos: true
+custom_repo_list:
+  - id: baseos
+    description: Rocky Linux 9.4 custom baseos repository
+    baseurl: https://rpm.p6lab.net/repo/pub/rocky/9.4/BaseOS/x86_64/os/
+  - id: appstream
+    description: Rocky Linux 9.4 custom appstream repository
+    baseurl: https://rpm.p6lab.net/repo/pub/rocky/9.4/AppStream/x86_64/os/
+  - id: extras
+    description: Rocky Linux 9.4 custom extras repository
+    baseurl: https://rpm.p6lab.net/repo/pub/rocky/9.4/extras/x86_64/os/
+rancher_repo_list:
+  - id: rke2-selinux
+    description: SUSE RKE2 SELINUX reposistory
+    baseurl: https://rpm.p6lab.net/repo/rke2/latest/common/centos/9/noarch/
+  - id: rancher-selinux
+    description: SUSE Rancher SELINUX reposistory
+    baseurl: https://rpm.p6lab.net/repo/rancher/production/centos/9/noarch/

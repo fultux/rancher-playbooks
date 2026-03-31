@@ -1,0 +1,5 @@
+---
+- name: Update Rancher
+  hosts: localhost
+  roles:
+    - install_rancher

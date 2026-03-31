@@ -1,0 +1,5 @@
+---
+- name: Update RKE2 for the rancher cluster
+  hosts: localhost
+  roles:
+    - role: update_rke2_rancher

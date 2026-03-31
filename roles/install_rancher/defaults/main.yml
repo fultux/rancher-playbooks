@@ -1,0 +1,4 @@
+---
+cert_manager_version: 1.15.3
+rancher_files_path: "{{ project_path }}/files/rancher/{{ rancher_version }}/"
+kubeconfig_path: "{{ project_path }}/files/{{ rancher_hostname }}.yaml"

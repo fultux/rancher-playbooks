@@ -1,0 +1,40 @@
+---
+- name: Yum Updates
+  ansible.builtin.yum:
+    name: "*"
+    state: "latest"
+    update_cache: true
+  when: yum_update | default(true)
+
+- name: Install Packages
+  ansible.builtin.yum:
+    update_cache: "{{ not yum_update | default(true) }}"
+    name:
+      - iptables
+      - nfs-utils
+      - xfsprogs
+      - cryptsetup
+
+- name: Install iscsi Package (the hard way)
+  shell: |
+    yum -y --setopt=tsflags=noscripts install iscsi-initiator-utils
+    echo "InitiatorName=$(/sbin/iscsi-iname)" > /etc/iscsi/initiatorname.iscsi
+  when: "'worker' in node_type | default([])"
+
+- name: Start iscsid Service
+  ansible.builtin.systemd_service:
+    name: iscsid
+    state: started
+    enabled: true
+  when: "'worker' in node_type | default([])"
+
+- name: Install SELinux Rancher Packages
+  ansible.builtin.yum:
+    name:
+      - rke2-selinux
+      - rancher-selinux
+  when: selinux | default(false)
+
+- name: Reboot after update
+  ansible.builtin.reboot:
+  when: yum_update | default(true)

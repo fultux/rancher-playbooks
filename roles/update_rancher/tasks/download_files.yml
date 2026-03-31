@@ -1,0 +1,21 @@
+---
+- name: Create Rancher Files Directory
+  file:
+    path: "{{ rancher_files_path }}"
+    state: directory
+
+- name: Get Rancher Helm Chart
+  no_log: true
+  kubernetes.core.helm_pull:
+    chart_ref: rancher
+    repo_url: "{{ rancher_repo_url }}"
+    destination: "{{ rancher_files_path }}"
+    chart_version: "{{ rancher_version }}"
+
+- name: Get Cert Manager Helm Chart
+  no_log: true
+  kubernetes.core.helm_pull:
+    chart_ref: cert-manager
+    repo_url: https://charts.jetstack.io
+    chart_version: "{{ cert_manager_version }}"
+    destination: "{{ rancher_files_path }}"

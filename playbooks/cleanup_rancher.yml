@@ -1,0 +1,5 @@
+---
+- name: Cleanup Rancher componants and RKE from the nodes
+  hosts: rancher
+  roles:
+    - role: cleanup

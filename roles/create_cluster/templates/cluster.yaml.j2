@@ -1,0 +1,43 @@
+apiVersion: provisioning.cattle.io/v1
+kind: Cluster
+metadata:
+  labels: {}
+  annotations: {}
+  name: {{ cluster }}
+  namespace: fleet-default
+spec:
+{% if cis_profile | default("") == "cis" %}
+  defaultPodSecurityAdmissionConfigurationTemplateName: rancher-restricted
+{% endif %}
+  kubernetesVersion: {{ kubernetes_version }}
+  enableNetworkPolicy: true
+  rkeConfig:
+    chartValues:
+    registries:
+      configs:
+        {{ rke2_registry_configs | to_nice_yaml(indent=2, sort_keys=false) | indent(8) }}
+      mirrors:
+        {{ rke2_registries.mirrors | to_nice_yaml(indent=2, sort_keys=false) | indent(8) }}
+    machineGlobalConfig:
+      cluster-cidr: "{{ cluster_cidr | default("10.42.0.0/16") }}"
+      service-cidr: "{{ service_cidr | default("10.43.0.0/16") }}"
+      cni: {{ cni | default("canal")  }}
+      profile: {{ cis_profile | default("") }}
+      selinux: "{{ selinux | default(false) }}"
+      kube-controller-manager-arg:
+{% if cis_profile | default("") != "" %}
+      protect-kernel-defaults: true
+{% endif %}
+    machineSelectorConfig:
+      - config:
+{% if cis_profile | default("") != "" %}
+          protect-kernel-defaults: true
+{% else %}
+          protect-kernel-defaults: false
+{% endif %}
+    upgradeStrategy:
+      controlPlaneDrainOptions:
+        enabled: false
+      workerDrainOptions:
+        enabled: false
+      workerConcurrency: "10%"

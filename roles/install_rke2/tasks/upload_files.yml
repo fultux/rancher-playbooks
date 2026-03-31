@@ -1,0 +1,47 @@
+---
+- name: Create /var/lib/rancher/rke2/server/manifests
+  file:
+    path: /var/lib/rancher/rke2/server/manifests
+    state: directory
+
+- name: Copy registries.yaml
+  block:
+    - name: Create RKE2 directory
+      ansible.builtin.file:
+        path: /etc/rancher/rke2
+        state: directory
+    - name: Create registries.yaml
+      ansible.builtin.copy:
+        content: "{{ rke2_registries | to_nice_yaml(indent=2, sort_keys=false) }}"
+        dest: /etc/rancher/rke2/registries.yaml
+        force: yes
+  when: rke2_registries | default("") !=""
+
+- name: Copy RKE2 config.yaml
+  template:
+    src: "../templates/config.yaml.j2"
+    dest: /etc/rancher/rke2/config.yaml
+    force: yes
+
+- name: Create RKE2 NGINX Ingress Config
+  template:
+    src: "../templates/config-nginx-ingress.yaml.j2"
+    dest: /var/lib/rancher/rke2/server/manifests/config-nginx-ingress.yaml
+    force: yes
+
+- name: Create RKE2 rancher-psact.yaml
+  template:
+    src: "../templates/rancher-psact.yaml.j2"
+    dest: /etc/rancher/rke2/rancher-psact.yaml
+    force: yes
+  when: cis_profile | default("") == "cis"
+
+- name: Create Artifacts directory
+  file:
+    path: /opt/rke2/artifacts
+    state: directory
+
+- name: Copy RKE2 files
+  copy:
+    src: "{{ rke2_files_path }}/"
+    dest: /opt/rke2/artifacts

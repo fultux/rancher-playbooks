@@ -1,0 +1,17 @@
+---
+- name: Prepare Node and Install RKE2
+  hosts: "{{ cluster | default('none') }}"
+  roles:
+    - prepare_node
+
+- name: "Create Custom Cluster {{ cluster }} in Rancher"
+  hosts: localhost
+  roles:
+    - create_cluster
+
+- name: Run RKE2 Install on Nodes
+  hosts: "{{ cluster | default('none') }}"
+  vars:
+    node_command: "{{ hostvars['localhost']['node_command'] }}"
+  roles:
+    - run_node_command

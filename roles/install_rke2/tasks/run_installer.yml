@@ -1,0 +1,6 @@
+---
+- name: Run Installer
+  shell:
+    cmd: |
+      export INSTALL_RKE2_ARTIFACT_PATH=/opt/rke2/artifacts
+      sh /opt/rke2/artifacts/install.sh

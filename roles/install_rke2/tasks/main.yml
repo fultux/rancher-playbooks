@@ -1,0 +1,25 @@
+---
+- name: Download RKE2 Files for Airgapped Installation
+  ansible.builtin.include_tasks: download_files.yml
+
+- name: Upload files to Nodes
+  ansible.builtin.include_tasks: upload_files.yml
+
+- name: Run RKE2 Installer
+  ansible.builtin.include_tasks: run_installer.yml
+
+- name: "Start RKE2 {{ groups['rancher'][0] }}"
+  ansible.builtin.include_tasks: start_rke2.yml
+  when: inventory_hostname == groups['rancher'][0]
+
+- name: "Get Kubeconfig from {{ groups['rancher'][0] }}"
+  ansible.builtin.include_tasks: get_kubeconfig.yml
+  when: inventory_hostname == groups['rancher'][0]
+
+- name: "Start RKE2 {{ groups['rancher'][1] }}"
+  ansible.builtin.include_tasks: start_rke2.yml
+  when: inventory_hostname == groups['rancher'][1]
+
+- name: "Start RKE2 {{ groups['rancher'][2] }}"
+  ansible.builtin.include_tasks: start_rke2.yml
+  when: inventory_hostname == groups['rancher'][2]

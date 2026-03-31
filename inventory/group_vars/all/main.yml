@@ -1,0 +1,13 @@
+---
+# Ansible Configuration
+ansible_user: "{{ vault_ansible_user }}"
+ansible_ssh_private_key_file: "{{ vault_ansible_ssh_private_key_file }}"
+ansible_become: yes
+
+# General Config
+selinux: true
+custom_ntp_servers:
+  - ntp.p6lab.net
+
+# Global Settings (do not change)
+project_path: "{{ [playbook_dir, '..' ] | path_join | realpath }}"

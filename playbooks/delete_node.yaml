@@ -1,0 +1,10 @@
+---
+- name: Remove downstream cluster from Rancher
+  hosts: localhost
+  roles:
+    - role: remove_node
+
+- name: Cleanup Rancher componants and RKE from the nodes
+  hosts: "{{ node-name }}"
+  roles:
+    - role: cleanup

@@ -1,0 +1,13 @@
+---
+- name: Load Rancher Variables
+  ansible.builtin.include_vars:
+    dir: "{{ project_path }}/inventory/group_vars/rancher"
+
+- name: Download Helm Charts
+  ansible.builtin.include_tasks: download_files.yml
+
+- name: Install Helm Charts
+  ansible.builtin.include_tasks: helm_install.yml
+
+- name: Rancher Bootstrap
+  ansible.builtin.include_tasks: rancher_bootstrap.yml

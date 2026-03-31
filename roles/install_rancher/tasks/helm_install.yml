@@ -1,0 +1,68 @@
+---
+- name: Install Cert Manager
+  kubernetes.core.helm:
+    chart_ref: "{{ rancher_files_path }}cert-manager-v{{ cert_manager_version }}.tgz"
+    kubeconfig: "{{ kubeconfig_path }}"
+    release_name: cert-manager
+    release_namespace: cert-manager
+    create_namespace: true
+    set_values:
+      - value: installCRDs=true
+
+- name: Create Rancher Namespace
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition: "{{ lookup('template', 'rancher-namespace.yaml.j2') | from_yaml }}"
+
+- name: Install Root CA for Rancher
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition:
+      apiVersion: v1
+      data:
+        cacerts.pem: "{{ lookup('ansible.builtin.file', root_ca_cert_path) | b64encode }}"
+      kind: Secret
+      metadata:
+        name: tls-ca
+        namespace: cattle-system
+      type: Opaque
+
+- name: Create Rancher TLS secret
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      type: Opaque
+      metadata:
+        name: tls-rancher-ingress
+        namespace: cattle-system
+      data:
+        tls.key: "{{ lookup('ansible.builtin.file', tls_key_path) | b64encode }}"
+        tls.crt: "{{ lookup('ansible.builtin.file', tls_cert_path) | b64encode }}"
+
+- name: Create Rancher Bootstrap Password
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      type: Opaque
+      metadata:
+        name: bootstrap-secret
+        namespace: cattle-system
+      data:
+        bootstrapPassword: "{{ rancher_initial_password | b64encode }}"
+
+- name: "Install Rancher {{ rancher_version }}"
+  kubernetes.core.helm:
+    release_name: rancher
+    kubeconfig: "{{ kubeconfig_path }}"
+    chart_ref: "{{ rancher_files_path }}/rancher-{{ rancher_version }}.tgz"
+    release_namespace: cattle-system
+    disable_hook: true
+    values: "{{ lookup('template', 'rancher-values.yaml.j2') | from_yaml }}"

@@ -1,0 +1,24 @@
+---
+- name: Disable Public Repos
+  ansible.builtin.yum_repository:
+    name: "{{ item.id }}"
+    file: "{{ item.file }}"
+    state: absent
+  with_items:
+    - id: baseos
+      file: rocky
+    - id: appstream
+      file: rocky
+    - id: extras
+      file: rocky-extras
+  when: custom_repo_list | default({}) != {}
+
+- name: Add Custom Repos
+  ansible.builtin.yum_repository:
+    name: "{{ item.id }}"
+    file: "rocky-custom-repos"
+    baseurl: "{{ item.baseurl}}"
+    description: "{{ item.description }}"
+    gpgcheck: "{{ item.gpgcheck | default(false) }}"
+    state: present
+  with_items: "{{ custom_repo_list | default({}) + rancher_repo_list | default({}) }}"

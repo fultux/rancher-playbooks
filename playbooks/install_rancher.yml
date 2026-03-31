@@ -1,0 +1,11 @@
+---
+- name: Prepare Node and Install RKE2
+  hosts: rancher
+  roles:
+    - prepare_node
+    - install_rke2
+
+- name: Install Rancher on RKE2 Cluster
+  hosts: localhost
+  roles:
+    - install_rancher

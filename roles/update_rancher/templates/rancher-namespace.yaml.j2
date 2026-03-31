@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: cattle-system
+{% if cis_profile | default("") == "cis" %}
+    labels:
+        pod-security.kubernetes.io/enforce: baseline
+{% endif %}

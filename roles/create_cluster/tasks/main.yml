@@ -1,0 +1,16 @@
+- name: Load Rancher Variables
+  ansible.builtin.include_vars:
+    dir: "{{ project_path }}/inventory/group_vars/rancher"
+
+- name: Load Cluster Variables # cluster variables will override rancher variables.
+  ansible.builtin.include_vars:
+    dir: "{{ project_path }}/inventory/group_vars/{{ cluster }}"
+
+- name: Create Cluster
+  ansible.builtin.include_tasks: create_cluster.yml
+
+- name: Get Node Command
+  ansible.builtin.include_tasks: get_node_command.yml
+
+- name: Get Kubeconfig
+  ansible.builtin.include_tasks: get_kubeconfig.yml

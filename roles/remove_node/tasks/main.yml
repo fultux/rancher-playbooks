@@ -1,0 +1,17 @@
+---
+- name: Get the custom machine name
+  ansible.builtin.command: kubectl get machines -n fleet-default -o jsonpath='{.items[?(@.status.nodeRef.name=="{{node_name}}")].metadata.name}'
+  delegate_to: localhost
+  environment:
+    KUBECONFIG: "{{ rancher_kubeconfig_path }}" 
+  register: custom_machine_name
+
+- name: delete the cluster in Rancher
+  kubernetes.core.k8s:
+    kubeconfig: "{{ rancher_kubeconfig_path }}"
+    state: absent
+    api_version: cluster.x-k8s.io/v1beta1
+    kind: Machine
+    namespace: fleet-default
+    name: "{{ custom_machine_name.stdout }}"
+

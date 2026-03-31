@@ -1,0 +1,14 @@
+---
+- name: "Configure Chrony"
+  ansible.builtin.include_tasks: chrony.yml
+  when: custom_ntp_servers | default({}) != {}
+
+- name: "Configure Custom Repos"
+  ansible.builtin.include_tasks: repos.yml
+  when: custom_repos | default(false)
+
+- name: "Install Packages"
+  ansible.builtin.include_tasks: packages.yml
+
+- name: Configure OS
+  ansible.builtin.include_tasks: config.yml

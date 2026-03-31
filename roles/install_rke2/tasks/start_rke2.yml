@@ -1,0 +1,27 @@
+---
+- name: Start RKE2 server
+  systemd:
+    name: rke2-server
+    state: started
+    enabled: yes
+  when: "'controlplane' in node_type | default([])"
+
+- name: Start RKE2 agent
+  systemd:
+    name: rke2-agent
+    state: started
+    enabled: yes
+  when: "'worker' in node_type | default([])"
+
+- name: Wait for RKE2 to start
+  shell:
+    cmd: |
+      while true; do
+        status=$(curl --write-out '%{http_code}' -sk --output /dev/null https://localhost:9345/ping)
+        if [ "$status" -eq 200 ]; then
+          sleep 2
+          break
+        fi
+        sleep 5
+      done
+  when: "'worker' not in node_type | default([])"

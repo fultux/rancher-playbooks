@@ -1,0 +1,11 @@
+- name: Update downstream custom cluster
+  kubernetes.core.k8s_json_patch:
+    kubeconfig: "{{ kubeconfig_path }}"
+    api_version: provisioning.cattle.io/v1
+    kind: Cluster
+    namespace: "{{ fleet_namespace }}"
+    name: "{{ cluster_name }}"
+    patch:
+      - op: replace
+        path: /spec/kubernetesVersion
+        value: "{{ kubernetes_version }}"

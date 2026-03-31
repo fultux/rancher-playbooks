@@ -1,0 +1,22 @@
+---
+# Global Settings
+rancher_hostname: rancher-1.p6lab.net
+rancher_registration_hostname: rancher-1.p6lab.net
+
+# RKE2 Settings
+node_type: ["etcd", "controlplane"]
+kubernetes_version: v1.30.3+rke2r1
+cis_profile: cis
+rke2_token: "{{ vault_rke2_token }}"
+
+# Rancher Settings
+rancher_repo_url: https://charts.rancher.com/server-charts/prime/
+rancher_version: 2.9.1
+rancher_username: "{{ vault_rancher_username }}"
+rancher_password: "{{ vault_rancher_password | b64decode }}"
+rancher_initial_password: "{{ vault_rancher_initial_password | b64decode }}"
+
+# TLS Certificate for rancher_hostname
+tls_key_path: "{{ vault_tls_key_path }}"
+tls_cert_path: "{{ vault_tls_cert_path }}"
+root_ca_cert_path: "" 

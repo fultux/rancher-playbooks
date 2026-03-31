@@ -1,0 +1,10 @@
+- name: Update the Rancher cluster
+  kubernetes.core.k8s_json_patch:
+    api_version: provisioning.cattle.io/v1
+    kind: Cluster
+    namespace: fleet-local
+    name: local
+    patch:
+      - op: replace
+        path: /spec/rke2Config/kubernetesVersion
+        value: "{{ kubernetes_version }}"

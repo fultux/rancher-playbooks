@@ -1,0 +1,25 @@
+cluster-production:
+  children:
+    controlplane:
+    workers:
+
+controlplane:
+  hosts:
+    cluster-production-cp-1:
+      ansible_host: 192.168.99.60
+    cluster-production-cp-2:
+      ansible_host: 192.168.99.61
+    cluster-production-cp-3:
+      ansible_host: 192.168.99.62
+  vars:
+    node_type: ["etcd", "controlplane"]
+workers:
+  hosts:
+    cluster-production-worker-1:
+      ansible_host: 192.168.99.70
+    cluster-production-worker-2:
+      ansible_host: 192.168.99.71
+    cluster-production-worker-3:
+      ansible_host: 192.168.99.72
+  vars:
+    node_type: ["worker"]

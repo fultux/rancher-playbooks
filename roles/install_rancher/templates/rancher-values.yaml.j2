@@ -1,0 +1,17 @@
+hostname: {{ rancher_hostname }}
+namespace: cattle-system
+auditLog:
+  destination: sidecar
+  hostPath: /var/log/rancher/audit/
+  level: 1
+  maxAge: 30
+  maxBackup: 10
+  maxSize: 100
+ingress:
+  ingressClassName: nginx
+  tls:
+    source: secret
+bootstrapPassword: {{ rancher_initial_password }}
+agentTLSMode: system-store
+useBundledSystemChart: true
+privateCA: true

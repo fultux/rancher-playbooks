@@ -1,0 +1,11 @@
+{% if inventory_hostname != groups['rancher'][0] %}
+server: https://{{ rancher_registration_hostname }}:9345
+{% endif %}
+tls-san: {{ rancher_hostname }}
+token: {{ rke2_token }}
+cni: {{ cni | default('canal') }}
+profile: {{ cis_profile | default('') }}
+selinux: {{ selinux | default(false) | lower }}
+{% if cis_profile | default("") == "cis" %}
+pod-security-admission-config-file: /etc/rancher/rke2/rancher-psact.yaml
+{% endif %}

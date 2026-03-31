@@ -1,0 +1,8 @@
+rancher:
+  hosts:
+    rancher-node-1:
+      ansible_host: 192.168.99.50
+    rancher-node-2:
+      ansible_host: 192.168.99.51
+    rancher-node-3:
+      ansible_host: 192.168.99.52

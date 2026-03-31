@@ -1,0 +1,46 @@
+---
+- name: Create Secrets for Registry Entries
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}/{{ rancher_cluster_name }}.yaml"
+    definition: "{{ lookup('template', 'secret.yaml.j2') | from_yaml }}"
+  with_items: "{{ rke2_registries.configs }}"
+
+# - debug:
+#     msg: "{{ lookup('template', 'secret.yaml.j2') | from_yaml }}"
+#   with_items: "{{ rke2_registries.configs }}"
+
+- name: Create Updated Registry Config
+  vars:
+    rke2_registry_configs: {}
+  ansible.builtin.set_fact:
+    rke2_registry_configs: "{{ rke2_registry_configs | combine( { item: {'authConfigSecretName': 'registryconfig-auth-' + item | split('.') | join('-') } } ) }}"
+  with_items: "{{ rke2_registries.configs }}"
+
+- name: "Create RKE2 Cluster {{ cluster }}"
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_path }}"
+    definition: "{{ lookup('template', 'cluster.yaml.j2') | from_yaml }}"
+
+- name: Create directory for cluster configs
+  ansible.builtin.file:
+    path: "{{ project_path }}/files/cluster_configs"
+    state: directory
+
+- name: Save cluster config local
+  ansible.builtin.copy:
+    content: "{{ lookup('template', 'cluster.yaml.j2') }}"
+    dest: "{{ project_path }}/files/cluster_configs/{{ cluster }}.yaml"
+
+- name: Wait 5 Seconds
+  ansible.builtin.wait_for:
+    timeout: 0
+
+# - debug:
+#     msg: "{{ rke2_registry_configs }}"
+
+# - debug:
+#     msg: "{{ lookup('template', 'cluster.yaml.j2') | from_yaml }}"
+
+

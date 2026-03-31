@@ -1,0 +1,10 @@
+---
+- name: "Install Rancher {{ rancher_version }}"
+  kubernetes.core.helm:
+    release_name: rancher
+    kubeconfig: "{{ kubeconfig_path }}"
+    chart_ref: "{{ rancher_files_path }}/rancher-{{ rancher_version }}.tgz"
+    release_namespace: cattle-system
+    disable_hook: true
+    values: "{{ lookup('template', 'rancher-values.yaml.j2') | from_yaml }}"
+    force: true

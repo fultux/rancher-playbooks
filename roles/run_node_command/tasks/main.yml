@@ -1,0 +1,20 @@
+---
+- name: "Init Variables"
+  set_fact:
+    role: ""
+    cluster_list:
+      - cluster
+
+- name: "Get Roles"
+  set_fact:
+    role: "{{ role + ' --'+ item }}"
+  loop: "{{ node_type }}"
+
+- name: "Check if RKE2 is already installed"
+  stat:
+    path: /opt/rke2/bin/rke2
+  register: rke2_installed
+
+- name: "Run node command"
+  shell: "{{ node_command }}{{ role }}"
+  when: rke2_installed.stat.exists == false

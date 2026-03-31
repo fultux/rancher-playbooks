@@ -1,0 +1,26 @@
+---
+- name: Disable Existing NTP Servers
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^pool"
+    state: absent
+
+- name: Disable Existing NTP Servers
+  ansible.builtin.lineinfile:
+    path: /etc/chrony.conf
+    regexp: "^server"
+    state: absent
+
+- name: Add New Custom NTP Servers
+  ansible.builtin.blockinfile:
+    path: /etc/chrony.conf
+    block: |
+      server {{ item }} iburst
+    insertbefore: "BOF"
+    append_newline: true
+  with_items: "{{ custom_ntp_servers | default({}) }}"
+
+- name: Restart Chronyd
+  ansible.builtin.systemd_service:
+    name: chronyd.service
+    state: restarted
